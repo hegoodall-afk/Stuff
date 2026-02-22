@@ -1,0 +1,493 @@
+/* =============================================
+   SCAM WIZARDS – Rules Reference
+   style.css
+   ============================================= */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #1a1208;
+  --sidebar-bg:#120d06;
+  --card-bg:   #241808;
+  --border:    #5a3a10;
+  --gold:      #c8960a;
+  --gold-lt:   #f0c040;
+  --text:      #e8d8b0;
+  --text-dim:  #9a8a6a;
+  --red:       #e04030;
+  --green:     #4aaa50;
+  --blue:      #4080c0;
+  --sidebar-w: 240px;
+  --dice-w:    300px;
+}
+
+html, body { height: 100%; font-family: 'Georgia', serif; background: var(--bg); color: var(--text); font-size: 15px; }
+
+/* ── LAYOUT ─────────────────────────────────── */
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+#topbar {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--sidebar-bg); border-bottom: 2px solid var(--gold);
+  padding: 8px 14px; flex-shrink: 0;
+}
+#topbar h1 { font-size: 1.2rem; color: var(--gold-lt); white-space: nowrap; }
+#search {
+  flex: 1; background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--text); padding: 6px 10px; border-radius: 4px; font-size: 14px;
+}
+#search::placeholder { color: var(--text-dim); }
+#search:focus { outline: none; border-color: var(--gold); }
+
+#body { display: flex; flex: 1; overflow: hidden; }
+
+/* ── SIDEBAR ─────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w); background: var(--sidebar-bg);
+  border-right: 1px solid var(--border); overflow-y: auto;
+  flex-shrink: 0; padding: 8px 0;
+}
+#sidebar::-webkit-scrollbar { width: 6px; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.nav-group > .nav-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 12px; cursor: pointer; user-select: none;
+  font-size: 0.82rem; font-weight: bold; color: var(--gold);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  border-left: 3px solid transparent;
+  transition: background 0.15s;
+}
+.nav-group > .nav-header:hover { background: #2a1c08; }
+.nav-group > .nav-header.active { border-left-color: var(--gold); background: #2a1c08; }
+.nav-group > .nav-header .arrow { font-size: 0.7rem; transition: transform 0.2s; }
+.nav-group.open > .nav-header .arrow { transform: rotate(90deg); }
+
+.nav-children { display: none; }
+.nav-group.open > .nav-children { display: block; }
+
+.nav-item {
+  display: block; padding: 5px 12px 5px 24px;
+  cursor: pointer; font-size: 0.83rem; color: var(--text);
+  border-left: 3px solid transparent;
+  transition: background 0.1s;
+}
+.nav-item:hover { background: #2a1c08; color: var(--gold-lt); }
+.nav-item.active { color: var(--gold-lt); border-left-color: var(--gold); background: #2a1c08; }
+
+/* standalone (no children) nav item */
+.nav-solo {
+  display: block; padding: 7px 12px;
+  cursor: pointer; font-size: 0.82rem; font-weight: bold;
+  color: var(--gold); letter-spacing: 0.04em; text-transform: uppercase;
+  border-left: 3px solid transparent;
+  transition: background 0.15s;
+}
+.nav-solo:hover { background: #2a1c08; }
+.nav-solo.active { border-left-color: var(--gold); background: #2a1c08; }
+
+/* ── MAIN CONTENT ────────────────────────────── */
+#content {
+  flex: 1; overflow-y: auto; padding: 24px 28px;
+  background: var(--bg);
+}
+#content::-webkit-scrollbar { width: 8px; }
+#content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.section h2 {
+  font-size: 1.4rem; color: var(--gold-lt);
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 6px; margin-bottom: 18px;
+}
+.section h3 {
+  font-size: 1.05rem; color: var(--gold);
+  margin: 18px 0 8px;
+}
+.section h4 {
+  font-size: 0.95rem; color: var(--gold-lt);
+  margin: 14px 0 6px;
+}
+.section p { line-height: 1.65; margin-bottom: 10px; }
+.section ul, .section ol { margin: 8px 0 10px 20px; }
+.section li { line-height: 1.6; margin-bottom: 4px; }
+
+/* technique cards */
+.technique {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px 15px; margin-bottom: 12px;
+}
+.technique-header {
+  display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.technique-name { font-size: 1rem; font-weight: bold; color: var(--gold-lt); }
+.badge {
+  font-size: 0.72rem; padding: 2px 7px; border-radius: 12px;
+  font-family: sans-serif; font-weight: bold; white-space: nowrap;
+}
+.badge-main    { background: #7a2020; color: #ffaaaa; }
+.badge-minor   { background: #1a4a7a; color: #aaccff; }
+.badge-reaction{ background: #1a5a30; color: #aaffcc; }
+.badge-magic   { background: #4a1a7a; color: #ddaaff; }
+
+.technique-roll {
+  font-size: 0.82rem; color: var(--text-dim);
+  font-family: monospace; margin-bottom: 6px;
+}
+.technique-roll strong { color: var(--text); }
+
+.technique p { font-size: 0.88rem; line-height: 1.6; margin-bottom: 6px; }
+
+.mastery {
+  font-size: 0.82rem; color: #8abf8a;
+  border-top: 1px solid #3a2a10; padding-top: 6px; margin-top: 6px;
+}
+.mastery::before { content: "Mastery: "; font-weight: bold; }
+
+/* tables */
+table {
+  width: 100%; border-collapse: collapse; margin: 12px 0;
+  font-size: 0.87rem;
+}
+th {
+  background: #3a2408; color: var(--gold);
+  padding: 7px 10px; text-align: left; border: 1px solid var(--border);
+}
+td { padding: 6px 10px; border: 1px solid var(--border); line-height: 1.5; }
+tr:nth-child(even) td { background: #1e1408; }
+
+/* boon / flaw cards */
+.boon-card, .flaw-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 10px 14px; margin-bottom: 8px;
+}
+.boon-card h4, .flaw-card h4 {
+  color: var(--gold-lt); margin: 0 0 5px; font-size: 0.95rem;
+}
+.boon-card p, .flaw-card p { font-size: 0.87rem; line-height: 1.6; margin: 0; }
+
+/* style cards */
+.style-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 14px 16px; margin-bottom: 14px;
+}
+.style-card h3 { margin: 0 0 8px; }
+.style-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.style-label { font-size: 0.78rem; color: var(--text-dim); font-weight: bold; min-width: 90px; }
+.style-val { font-size: 0.85rem; }
+.style-bonus, .style-secret {
+  font-size: 0.87rem; line-height: 1.6;
+  background: #1a1208; border-radius: 4px; padding: 8px 10px; margin-top: 6px;
+}
+.style-bonus::before { content: "Style Bonus: "; font-weight: bold; color: var(--gold); }
+.style-secret::before { content: "Final Secret: "; font-weight: bold; color: #c050ff; }
+
+/* search highlight */
+.highlight { background: #6a4a00; border-radius: 2px; }
+
+/* search results */
+#search-results { display: none; }
+#search-results.active { display: block; }
+.search-result-item {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer;
+}
+.search-result-item:hover { border-color: var(--gold); }
+.search-result-section { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 3px; }
+.search-result-title { font-size: 0.95rem; color: var(--gold-lt); font-weight: bold; }
+.search-result-preview { font-size: 0.82rem; color: var(--text-dim); margin-top: 4px; }
+
+/* ── DICE PANEL ───────────────────────────────── */
+#dice-panel {
+  width: var(--dice-w); background: var(--sidebar-bg);
+  border-left: 1px solid var(--border); display: flex;
+  flex-direction: column; flex-shrink: 0;
+}
+
+.dice-tabs {
+  display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.dice-tab {
+  flex: 1; padding: 9px 4px; text-align: center;
+  font-size: 0.78rem; font-weight: bold; cursor: pointer;
+  color: var(--text-dim); background: transparent; border: none;
+  border-bottom: 2px solid transparent; font-family: sans-serif;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  transition: color 0.15s;
+}
+.dice-tab:hover { color: var(--text); }
+.dice-tab.active { color: var(--gold-lt); border-bottom-color: var(--gold); }
+
+.dice-body { flex: 1; overflow-y: auto; padding: 14px; }
+.dice-body::-webkit-scrollbar { width: 5px; }
+.dice-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+.dice-pane { display: none; }
+.dice-pane.active { display: block; }
+
+/* form elements in dice panel */
+.d-label {
+  font-size: 0.75rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  display: block; margin-bottom: 3px; margin-top: 10px;
+}
+.d-row { display: flex; gap: 8px; align-items: center; }
+.d-input {
+  background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--text); padding: 5px 8px; border-radius: 4px;
+  font-size: 0.9rem; width: 60px; text-align: center;
+}
+.d-input:focus { outline: none; border-color: var(--gold); }
+.d-select {
+  background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--text); padding: 5px 6px; border-radius: 4px;
+  font-size: 0.85rem; flex: 1;
+}
+.d-select:focus { outline: none; border-color: var(--gold); }
+
+.d-counter {
+  display: flex; align-items: center; gap: 6px;
+}
+.d-counter button {
+  width: 26px; height: 26px; background: var(--card-bg);
+  border: 1px solid var(--border); color: var(--text);
+  border-radius: 4px; cursor: pointer; font-size: 1rem; line-height: 1;
+}
+.d-counter button:hover { border-color: var(--gold); color: var(--gold-lt); }
+.d-counter span { min-width: 22px; text-align: center; font-size: 0.9rem; }
+
+.roll-btn {
+  display: block; width: 100%; margin-top: 14px; padding: 10px;
+  background: #7a3a08; border: 1px solid var(--gold);
+  color: var(--gold-lt); font-size: 0.95rem; font-weight: bold;
+  border-radius: 5px; cursor: pointer; font-family: 'Georgia', serif;
+  letter-spacing: 0.05em; transition: background 0.15s;
+}
+.roll-btn:hover { background: #9a4a0a; }
+.roll-btn:active { background: #5a2a05; }
+
+/* dice result display */
+.dice-result {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px; margin-top: 12px;
+  min-height: 60px; text-align: center;
+}
+.dice-faces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+
+.die {
+  width: 36px; height: 36px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: bold; font-family: sans-serif;
+}
+.die-normal   { background: #3a2c18; border: 2px solid #7a5a28; color: var(--text); }
+.die-kept     { background: #3a2c18; border: 2px solid var(--gold); color: var(--gold-lt); }
+.die-discarded{ background: #1a1208; border: 2px solid #3a2808; color: #4a3a20; text-decoration: line-through; }
+.die-success  { background: #1a3a1a; border: 2px solid var(--green); color: #aaffaa; }
+.die-fail     { background: #2a1010; border: 2px solid #5a2020; color: #aa6060; }
+
+/* ── VITAL TRACKER ───────────────────────────── */
+#vital-tracker {
+  display: flex; gap: 6px; padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; flex-shrink: 0;
+  background: #0e0904;
+}
+.vital-block {
+  flex: 1; min-width: 58px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 6px; text-align: center;
+}
+.vital-label {
+  font-size: 0.65rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.05em; display: block;
+}
+.vital-val {
+  font-size: 1rem; font-weight: bold; color: var(--gold-lt);
+  font-family: sans-serif; line-height: 1.2;
+}
+.vital-max { font-size: 0.7rem; color: var(--text-dim); }
+.vital-btns { display: flex; justify-content: center; gap: 4px; margin-top: 3px; }
+.vital-btn {
+  width: 20px; height: 20px; font-size: 0.85rem; line-height: 1;
+  background: #2a1c08; border: 1px solid var(--border);
+  color: var(--text); border-radius: 3px; cursor: pointer; padding: 0;
+}
+.vital-btn:hover { border-color: var(--gold); color: var(--gold-lt); }
+.vital-low  { border-color: #7a2020 !important; }
+.vital-low .vital-val { color: #ff8080; }
+
+/* ── CHARACTER BUTTON ────────────────────────── */
+#char-btn {
+  background: #3a2408; border: 1px solid var(--gold);
+  color: var(--gold-lt); padding: 5px 12px; border-radius: 4px;
+  cursor: pointer; font-family: 'Georgia', serif; font-size: 0.85rem;
+  white-space: nowrap; flex-shrink: 0;
+}
+#char-btn:hover { background: #5a3a10; }
+
+/* ── MODAL ───────────────────────────────────── */
+#modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); z-index: 100;
+  align-items: flex-start; justify-content: center;
+  padding: 20px; overflow-y: auto;
+}
+#modal-overlay.open { display: flex; }
+#char-modal {
+  background: #1e1208; border: 2px solid var(--gold);
+  border-radius: 8px; width: 100%; max-width: 720px;
+  padding: 20px; position: relative;
+}
+#char-modal h2 {
+  color: var(--gold-lt); font-size: 1.2rem;
+  margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  padding-bottom: 8px; display: flex; justify-content: space-between;
+  align-items: center;
+}
+.modal-close {
+  background: none; border: none; color: var(--text-dim);
+  font-size: 1.4rem; cursor: pointer; line-height: 1;
+}
+.modal-close:hover { color: var(--gold-lt); }
+
+/* modal grid sections */
+.cs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cs-section {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 10px 12px;
+}
+.cs-section h3 {
+  font-size: 0.75rem; color: var(--gold); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 8px;
+}
+.cs-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.cs-row label {
+  font-size: 0.8rem; color: var(--text-dim); min-width: 80px;
+}
+.cs-input {
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 4px 7px; border-radius: 4px;
+  font-size: 0.88rem; flex: 1;
+}
+.cs-input:focus { outline: none; border-color: var(--gold); }
+.cs-num {
+  width: 52px; text-align: center;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 4px 4px; border-radius: 4px;
+  font-size: 0.88rem;
+}
+.cs-num:focus { outline: none; border-color: var(--gold); }
+.cs-counter { display: flex; align-items: center; gap: 4px; }
+.cs-counter button {
+  width: 22px; height: 22px; background: #2a1c08;
+  border: 1px solid var(--border); color: var(--text);
+  border-radius: 3px; cursor: pointer; font-size: 0.9rem;
+}
+.cs-counter button:hover { border-color: var(--gold); }
+.cs-counter span { min-width: 28px; text-align: center; font-size: 0.9rem; }
+
+/* career/domain rows */
+.career-row {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 5px;
+}
+.career-row input[type=text] {
+  flex: 1; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 4px 7px; border-radius: 4px; font-size: 0.83rem;
+}
+.career-row input[type=text]:focus { outline: none; border-color: var(--gold); }
+.career-rank {
+  width: 42px; text-align: center;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 4px; border-radius: 4px; font-size: 0.83rem;
+}
+.del-btn {
+  background: #3a1010; border: 1px solid #6a2020;
+  color: #ff8888; width: 22px; height: 22px; border-radius: 3px;
+  cursor: pointer; font-size: 0.85rem; line-height: 1; flex-shrink: 0;
+}
+.del-btn:hover { background: #5a1818; }
+.add-btn {
+  background: #1a3a1a; border: 1px solid #3a6a3a;
+  color: #88ff88; padding: 4px 10px; border-radius: 4px;
+  cursor: pointer; font-size: 0.8rem; margin-top: 4px;
+}
+.add-btn:hover { background: #2a5a2a; }
+
+/* full-width section */
+.cs-full { grid-column: 1 / -1; }
+.cs-textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 6px 8px; border-radius: 4px;
+  font-size: 0.83rem; resize: vertical; min-height: 52px;
+  font-family: 'Georgia', serif;
+}
+.cs-textarea:focus { outline: none; border-color: var(--gold); }
+
+.modal-save-btn {
+  display: block; width: 100%; margin-top: 14px; padding: 10px;
+  background: #3a6a1a; border: 1px solid #6aaa3a;
+  color: #ccffaa; font-size: 0.95rem; font-weight: bold;
+  border-radius: 5px; cursor: pointer; font-family: 'Georgia', serif;
+}
+.modal-save-btn:hover { background: #4a8a2a; }
+
+/* stat dropdown in dice panel */
+.stat-select {
+  background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--text); padding: 5px 6px; border-radius: 4px;
+  font-size: 0.82rem; width: 100%; font-family: monospace;
+}
+.stat-select:focus { outline: none; border-color: var(--gold); }
+
+.result-total {
+  font-size: 1.6rem; font-weight: bold; color: var(--gold-lt);
+}
+.result-vs { font-size: 0.82rem; color: var(--text-dim); margin-top: 2px; }
+.result-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 0.85rem; font-weight: bold; margin-top: 6px;
+}
+.result-hit    { background: #1a4a1a; color: #aaffaa; }
+.result-miss   { background: #4a1a1a; color: #ffaaaa; }
+.result-crit   { background: #5a4a00; color: #ffd700; }
+.result-calamity { background: #4a0808; color: #ff8888; }
+.result-over   { color: #8aff8a; font-size: 0.82rem; }
+.result-under  { color: #ff8a8a; font-size: 0.82rem; }
+
+/* quick dice buttons */
+.qd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0; }
+.qd-btn {
+  padding: 10px 4px; background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--text); border-radius: 5px; cursor: pointer; text-align: center;
+  font-family: 'Georgia', serif; font-size: 0.85rem; transition: border-color 0.1s;
+}
+.qd-btn:hover { border-color: var(--gold); color: var(--gold-lt); }
+.qd-btn:active { background: #3a2408; }
+.qd-label { font-size: 0.72rem; color: var(--text-dim); display: block; }
+
+/* roll history */
+.history-title {
+  font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-top: 14px; margin-bottom: 6px;
+}
+.history-list { list-style: none; }
+.history-item {
+  font-size: 0.8rem; color: var(--text-dim); padding: 3px 0;
+  border-bottom: 1px solid #2a1c08; font-family: monospace;
+}
+.history-item span { color: var(--gold-lt); }
+
+/* difficulty reference */
+.diff-ref {
+  font-size: 0.78rem; background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 8px; margin-top: 10px;
+}
+.diff-ref table { margin: 0; font-size: 0.76rem; }
+.diff-ref th { padding: 4px 6px; font-size: 0.74rem; }
+.diff-ref td { padding: 3px 6px; }

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scam Wizards – Rules Reference</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <h1>⚔ Scam Wizards</h1>
+    <input id="search" type="text" placeholder="Search rules…" autocomplete="off">
+    <button id="char-btn" onclick="openCharSheet()">⚔ Character</button>
+  </div>
+
+  <div id="body">
+
+    <!-- SIDEBAR -->
+    <nav id="sidebar"></nav>
+
+    <!-- MAIN CONTENT -->
+    <main id="content">
+      <div id="search-results"></div>
+      <div id="sections-container"></div>
+    </main>
+
+    <!-- DICE PANEL -->
+    <aside id="dice-panel">
+      <!-- VITAL TRACKER -->
+      <div id="vital-tracker">
+        <div class="vital-block" id="vb-life">
+          <span class="vital-label">Life</span>
+          <div class="vital-val" id="vv-life">10</div>
+          <div class="vital-max">/ <span id="vm-life">10</span></div>
+          <div class="vital-btns">
+            <button class="vital-btn" onclick="adjVital('life',-1)">−</button>
+            <button class="vital-btn" onclick="adjVital('life',1)">+</button>
+          </div>
+        </div>
+        <div class="vital-block" id="vb-fate">
+          <span class="vital-label">Fate</span>
+          <div class="vital-val" id="vv-fate">3</div>
+          <div class="vital-max">/ <span id="vm-fate">3</span></div>
+          <div class="vital-btns">
+            <button class="vital-btn" onclick="adjVital('fate',-1)">−</button>
+            <button class="vital-btn" onclick="adjVital('fate',1)">+</button>
+          </div>
+        </div>
+        <div class="vital-block" id="vb-composure">
+          <span class="vital-label">Comp.</span>
+          <div class="vital-val" id="vv-composure">3</div>
+          <div class="vital-max">/ <span id="vm-composure">3</span></div>
+          <div class="vital-btns">
+            <button class="vital-btn" onclick="adjVital('composure',-1)">−</button>
+            <button class="vital-btn" onclick="adjVital('composure',1)">+</button>
+          </div>
+        </div>
+        <div class="vital-block" id="vb-advantage">
+          <span class="vital-label">Adv.</span>
+          <div class="vital-val" id="vv-advantage">3</div>
+          <div class="vital-max">/ <span id="vm-advantage">3</span></div>
+          <div class="vital-btns">
+            <button class="vital-btn" onclick="adjVital('advantage',-1)">−</button>
+            <button class="vital-btn" onclick="adjVital('advantage',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dice-tabs">
+        <button class="dice-tab active" data-tab="task">Task Roll</button>
+        <button class="dice-tab" data-tab="damage">Damage</button>
+        <button class="dice-tab" data-tab="quick">Quick</button>
+      </div>
+      <div class="dice-body">
+
+        <!-- TASK ROLL -->
+        <div class="dice-pane active" id="pane-task">
+          <label class="d-label">Difficulty</label>
+          <select class="d-select" id="t-diff"></select>
+
+          <label class="d-label">Stat 1</label>
+          <select class="stat-select" id="t-stat1-sel" onchange="syncStatInput('t-stat1',this.value)"></select>
+
+          <label class="d-label">Stat 2</label>
+          <select class="stat-select" id="t-stat2-sel" onchange="syncStatInput('t-stat2',this.value)"></select>
+
+          <label class="d-label">Extra Modifier</label>
+          <input class="d-input" id="t-mod" type="number" value="0">
+
+          <!-- hidden inputs keep existing doTaskRoll() logic unchanged -->
+          <input type="hidden" id="t-stat1" value="0">
+          <input type="hidden" id="t-stat2" value="0">
+
+          <label class="d-label">Bonus Dice</label>
+          <div class="d-counter">
+            <button onclick="adj('t-bonus',-1)">−</button>
+            <span id="t-bonus">0</span>
+            <button onclick="adj('t-bonus',1)">+</button>
+          </div>
+
+          <label class="d-label">Penalty Dice</label>
+          <div class="d-counter">
+            <button onclick="adj('t-penalty',-1)">−</button>
+            <span id="t-penalty">0</span>
+            <button onclick="adj('t-penalty',1)">+</button>
+          </div>
+
+          <button class="roll-btn" onclick="doTaskRoll()">Roll 2d6</button>
+          <div class="dice-result" id="task-result"><span style="color:var(--text-dim);font-size:0.85rem">Set your stats and roll!</span></div>
+
+          <div class="diff-ref">
+            <table>
+              <tr><th>Difficulty</th><th>Target</th></tr>
+              <tr><td>Easy</td><td>8+</td></tr>
+              <tr><td>Moderate</td><td>9+</td></tr>
+              <tr><td>Tricky</td><td>10+</td></tr>
+              <tr><td>Hard</td><td>11+</td></tr>
+              <tr><td>Tough</td><td>13+</td></tr>
+              <tr><td>Demanding</td><td>15+</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- DAMAGE ROLL -->
+        <div class="dice-pane" id="pane-damage">
+          <label class="d-label">Number of Dice</label>
+          <div class="d-counter">
+            <button onclick="adj('dmg-num',-1)">−</button>
+            <span id="dmg-num">6</span>
+            <button onclick="adj('dmg-num',1)">+</button>
+          </div>
+
+          <label class="d-label">Flat Modifier</label>
+          <input class="d-input" id="dmg-mod" type="number" value="0">
+
+          <button class="roll-btn" onclick="doDamageRoll()">Roll Damage</button>
+          <div class="dice-result" id="damage-result"><span style="color:var(--text-dim);font-size:0.85rem">Each d6 showing 4+ = 1 damage</span></div>
+
+          <div class="diff-ref" style="margin-top:12px">
+            <table>
+              <tr><th>Armor Type</th><th>Dice</th></tr>
+              <tr><td>Light (padded)</td><td>2d</td></tr>
+              <tr><td>Medium (leather)</td><td>4d</td></tr>
+              <tr><td>Heavy (plate)</td><td>6d</td></tr>
+              <tr><td>Shield</td><td>+2d</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- QUICK DICE -->
+        <div class="dice-pane" id="pane-quick">
+          <label class="d-label">Count</label>
+          <div class="d-counter">
+            <button onclick="adj('qd-count',-1)">−</button>
+            <span id="qd-count">1</span>
+            <button onclick="adj('qd-count',1)">+</button>
+          </div>
+          <div class="qd-grid">
+            <button class="qd-btn" onclick="doQuick(3)"><span class="qd-label">d3</span>1–3</button>
+            <button class="qd-btn" onclick="doQuick(4)"><span class="qd-label">d4</span>1–4</button>
+            <button class="qd-btn" onclick="doQuick(6)"><span class="qd-label">d6</span>1–6</button>
+            <button class="qd-btn" onclick="doQuick(8)"><span class="qd-label">d8</span>1–8</button>
+            <button class="qd-btn" onclick="doQuick(10)"><span class="qd-label">d10</span>1–10</button>
+            <button class="qd-btn" onclick="doQuick(12)"><span class="qd-label">d12</span>1–12</button>
+            <button class="qd-btn" onclick="doQuick(20)"><span class="qd-label">d20</span>1–20</button>
+            <button class="qd-btn" onclick="doQuick(100)"><span class="qd-label">d100</span>1–100</button>
+            <button class="qd-btn" onclick="doQuick(6,2,true)"><span class="qd-label">2d6</span>sum</button>
+          </div>
+          <div class="dice-result" id="quick-result"><span style="color:var(--text-dim);font-size:0.85rem">Pick a die and roll!</span></div>
+        </div>
+
+        <!-- ROLL HISTORY -->
+        <p class="history-title">Recent Rolls</p>
+        <ul class="history-list" id="history-list"></ul>
+
+      </div><!-- /dice-body -->
+    </aside>
+
+  </div><!-- /body -->
+</div><!-- /app -->
+
+<!-- CHARACTER SHEET MODAL -->
+<div id="modal-overlay">
+  <div id="char-modal">
+    <h2>Character Sheet <button class="modal-close" onclick="closeCharSheet()">✕</button></h2>
+
+    <div class="cs-row">
+      <label>Name</label>
+      <input class="cs-input" id="cs-name" type="text" placeholder="Character name">
+    </div>
+    <div class="cs-row">
+      <label>Race</label>
+      <input class="cs-input" id="cs-race" type="text" placeholder="Race">
+      <label style="min-width:50px">Origin</label>
+      <input class="cs-input" id="cs-origin" type="text" placeholder="Origin">
+    </div>
+
+    <div class="cs-grid" style="margin-top:12px">
+
+      <!-- QUALITIES -->
+      <div class="cs-section">
+        <h3>Qualities</h3>
+        <div class="cs-row"><label>Might</label>
+          <div class="cs-counter">
+            <button onclick="csStat('might',-1)">−</button>
+            <span id="cs-might">0</span>
+            <button onclick="csStat('might',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Daring</label>
+          <div class="cs-counter">
+            <button onclick="csStat('daring',-1)">−</button>
+            <span id="cs-daring">0</span>
+            <button onclick="csStat('daring',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Savvy</label>
+          <div class="cs-counter">
+            <button onclick="csStat('savvy',-1)">−</button>
+            <span id="cs-savvy">0</span>
+            <button onclick="csStat('savvy',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Flair</label>
+          <div class="cs-counter">
+            <button onclick="csStat('flair',-1)">−</button>
+            <span id="cs-flair">0</span>
+            <button onclick="csStat('flair',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMBAT ABILITIES -->
+      <div class="cs-section">
+        <h3>Combat Abilities</h3>
+        <div class="cs-row"><label>Melee</label>
+          <div class="cs-counter">
+            <button onclick="csStat('melee',-1)">−</button>
+            <span id="cs-melee">0</span>
+            <button onclick="csStat('melee',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Ranged</label>
+          <div class="cs-counter">
+            <button onclick="csStat('ranged',-1)">−</button>
+            <span id="cs-ranged">0</span>
+            <button onclick="csStat('ranged',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Defense</label>
+          <div class="cs-counter">
+            <button onclick="csStat('defense',-1)">−</button>
+            <span id="cs-defense">0</span>
+            <button onclick="csStat('defense',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Movement</label>
+          <div class="cs-counter">
+            <button onclick="csStat('movement',-1)">−</button>
+            <span id="cs-movement">0</span>
+            <button onclick="csStat('movement',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAGIC -->
+      <div class="cs-section">
+        <h3>Magic <span style="font-size:0.7rem;color:var(--text-dim);font-weight:normal">(−1 = not learned)</span></h3>
+        <div class="cs-row"><label>Sorcery</label>
+          <div class="cs-counter">
+            <button onclick="csStat('sorcery',-1)">−</button>
+            <span id="cs-sorcery">−1</span>
+            <button onclick="csStat('sorcery',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Resonance</label>
+          <div class="cs-counter">
+            <button onclick="csStat('resonance',-1)">−</button>
+            <span id="cs-resonance">−1</span>
+            <button onclick="csStat('resonance',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Clarity</label>
+          <div class="cs-counter">
+            <button onclick="csStat('clarity',-1)">−</button>
+            <span id="cs-clarity">−1</span>
+            <button onclick="csStat('clarity',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VITALS MAX -->
+      <div class="cs-section">
+        <h3>Vitals (Max)</h3>
+        <div class="cs-row"><label>Life Max</label>
+          <div class="cs-counter">
+            <button onclick="csVitalMax('life',-1)">−</button>
+            <span id="cs-lifeMax">10</span>
+            <button onclick="csVitalMax('life',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Fate Max</label>
+          <div class="cs-counter">
+            <button onclick="csVitalMax('fate',-1)">−</button>
+            <span id="cs-fateMax">3</span>
+            <button onclick="csVitalMax('fate',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Comp. Max</label>
+          <div class="cs-counter">
+            <button onclick="csVitalMax('composure',-1)">−</button>
+            <span id="cs-composureMax">3</span>
+            <button onclick="csVitalMax('composure',1)">+</button>
+          </div>
+        </div>
+        <div class="cs-row"><label>Adv. Max</label>
+          <div class="cs-counter">
+            <button onclick="csVitalMax('advantage',-1)">−</button>
+            <span id="cs-advantageMax">3</span>
+            <button onclick="csVitalMax('advantage',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAREERS -->
+      <div class="cs-section">
+        <h3>Careers</h3>
+        <div id="cs-careers"></div>
+        <button class="add-btn" onclick="csAddCareer()">+ Add Career</button>
+      </div>
+
+      <!-- DOMAINS -->
+      <div class="cs-section">
+        <h3>Domains</h3>
+        <div id="cs-domains"></div>
+        <button class="add-btn" onclick="csAddDomain()">+ Add Domain</button>
+      </div>
+
+      <!-- BOONS / FLAWS / NOTES -->
+      <div class="cs-section cs-full">
+        <h3>Boons, Flaws & Notes</h3>
+        <div class="cs-row"><label>Boons</label>
+          <input class="cs-input" id="cs-boons" type="text" placeholder="e.g. Dueling Style, Hard-To-Kill">
+        </div>
+        <div class="cs-row"><label>Flaws</label>
+          <input class="cs-input" id="cs-flaws" type="text" placeholder="e.g. Hot-Headed, Cursed">
+        </div>
+        <label style="font-size:0.75rem;color:var(--text-dim);display:block;margin:6px 0 3px">Notes</label>
+        <textarea class="cs-textarea" id="cs-notes" placeholder="Weapons, equipment, special abilities…"></textarea>
+      </div>
+
+    </div><!-- /cs-grid -->
+
+    <button class="modal-save-btn" onclick="saveCharSheet()">✔ Save Character</button>
+  </div>
+</div>
+
+<script src="character.js"></script>
+<script src="rules-data.js"></script>
+<script src="rules-data-2.js"></script>
+<script src="rules-data-3.js"></script>
+<script src="rules-data-4.js"></script>
+<script src="dice.js"></script>
+<script>
+/* ── COUNTER HELPER ─────────────────────────── */
+function adj(id, delta) {
+  const el = document.getElementById(id);
+  const min = id === 'dmg-num' || id === 'qd-count' ? 1 : 0;
+  const max = id === 'dmg-num' ? 30 : (id === 'qd-count' ? 20 : 4);
+  el.textContent = Math.max(min, Math.min(max, parseInt(el.textContent) + delta));
+}
+
+/* ── POPULATE DIFFICULTY DROPDOWN ───────────── */
+const diffSel = document.getElementById('t-diff');
+Dice.getDifficulties().forEach(d => {
+  const opt = document.createElement('option');
+  opt.value = d.target;
+  opt.textContent = `${d.name} (${d.target}+)`;
+  if (d.name === 'Moderate') opt.selected = true;
+  diffSel.appendChild(opt);
+});
+
+/* ── DICE ROLLS ──────────────────────────────── */
+function doTaskRoll() {
+  const stat1   = document.getElementById('t-stat1').value;
+  const stat2   = document.getElementById('t-stat2').value;
+  const mod     = document.getElementById('t-mod').value;
+  const bonus   = parseInt(document.getElementById('t-bonus').textContent);
+  const penalty = parseInt(document.getElementById('t-penalty').textContent);
+  const target  = parseInt(diffSel.value);
+
+  const r = Dice.taskRoll(stat1, stat2, mod, bonus, penalty);
+  document.getElementById('task-result').innerHTML = Dice.renderTaskResult(r, target);
+
+  const diffName = diffSel.options[diffSel.selectedIndex].text;
+  const outcome  = r.isCrit ? 'CRIT' : r.isCalamity ? 'CALAMITY' : r.total >= target ? `HIT (${r.total})` : `MISS (${r.total})`;
+  Dice.addHistory(`Task Roll`, `${outcome} vs ${diffName}`);
+  renderHistory();
+}
+
+function doDamageRoll() {
+  const num = parseInt(document.getElementById('dmg-num').textContent);
+  const mod = document.getElementById('dmg-mod').value;
+  const r   = Dice.damageRoll(num, mod);
+  document.getElementById('damage-result').innerHTML = Dice.renderDamageResult(r);
+  Dice.addHistory(`${num}d Damage`, `${r.total} damage`);
+  renderHistory();
+}
+
+function doQuick(sides, countOverride, isTwoD6Sum) {
+  const count = countOverride || parseInt(document.getElementById('qd-count').textContent);
+  const r     = Dice.quickRoll(count, sides);
+
+  if (isTwoD6Sum) {
+    // 2d6 sum display
+    document.getElementById('quick-result').innerHTML = Dice.renderQuickResult(r);
+  } else {
+    document.getElementById('quick-result').innerHTML = Dice.renderQuickResult(r);
+  }
+  Dice.addHistory(`${count}d${sides}`, `= ${r.total}`);
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = Dice.getHistory().map(h =>
+    `<li class="history-item"><span>${h.label}</span> — ${h.summary}</li>`
+  ).join('');
+}
+
+/* ── TAB SWITCHING ───────────────────────────── */
+document.querySelectorAll('.dice-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.dice-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.dice-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('pane-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── BUILD SIDEBAR & SECTIONS ───────────────── */
+function buildSidebar() {
+  const nav = document.getElementById('sidebar');
+  const container = document.getElementById('sections-container');
+  nav.innerHTML = '';
+  container.innerHTML = '';
+
+  RulesData.tree.forEach(node => {
+    if (node.children && node.children.length) {
+      // Group with children
+      const group = document.createElement('div');
+      group.className = 'nav-group';
+      group.innerHTML = `<div class="nav-header" data-group="${node.id}">
+        <span class="arrow">▶</span> ${node.title}
+      </div><div class="nav-children"></div>`;
+      const childContainer = group.querySelector('.nav-children');
+
+      node.children.forEach(child => {
+        const item = document.createElement('div');
+        item.className = 'nav-item';
+        item.textContent = child.title;
+        item.dataset.section = child.id;
+        item.addEventListener('click', () => showSection(child.id));
+        childContainer.appendChild(item);
+        addSection(container, child.id);
+      });
+
+      group.querySelector('.nav-header').addEventListener('click', function() {
+        group.classList.toggle('open');
+      });
+      nav.appendChild(group);
+
+    } else {
+      // Solo item
+      const item = document.createElement('div');
+      item.className = 'nav-solo';
+      item.textContent = node.title;
+      item.dataset.section = node.id;
+      item.addEventListener('click', () => showSection(node.id));
+      nav.appendChild(item);
+      addSection(container, node.id);
+    }
+  });
+}
+
+function addSection(container, id) {
+  const sec = RulesData.sections[id];
+  if (!sec) return;
+  const div = document.createElement('div');
+  div.className = 'section';
+  div.id = 'sec-' + id;
+  div.innerHTML = sec.content;
+  container.appendChild(div);
+}
+
+function showSection(id) {
+  // Clear search
+  document.getElementById('search').value = '';
+  document.getElementById('search-results').classList.remove('active');
+  document.getElementById('search-results').innerHTML = '';
+
+  // Hide all, show target
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('sec-' + id);
+  if (target) {
+    target.classList.add('active');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Update nav highlights
+  document.querySelectorAll('.nav-item, .nav-solo').forEach(el => el.classList.remove('active'));
+  const navEl = document.querySelector(`[data-section="${id}"]`);
+  if (navEl) {
+    navEl.classList.add('active');
+    // Open parent group if needed
+    const group = navEl.closest('.nav-group');
+    if (group) group.classList.add('open');
+  }
+}
+
+/* ── SEARCH ──────────────────────────────────── */
+document.getElementById('search').addEventListener('input', function() {
+  const query = this.value.trim().toLowerCase();
+  const resultsEl = document.getElementById('search-results');
+  const container = document.getElementById('sections-container');
+
+  if (!query) {
+    resultsEl.classList.remove('active');
+    resultsEl.innerHTML = '';
+    return;
+  }
+
+  // Hide all sections while searching
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+  const results = [];
+  RulesData.tree.forEach(node => {
+    const ids = node.children ? node.children.map(c => c.id) : [node.id];
+    ids.forEach(id => {
+      const sec = RulesData.sections[id];
+      if (!sec) return;
+      const text = sec.content.replace(/<[^>]+>/g, ' ').toLowerCase();
+      if (text.includes(query)) {
+        // Get a short preview snippet
+        const idx = text.indexOf(query);
+        const start = Math.max(0, idx - 60);
+        const preview = '…' + text.substring(start, idx + query.length + 80).replace(/\s+/g, ' ') + '…';
+        results.push({ id, title: sec.title, preview });
+      }
+    });
+  });
+
+  if (results.length === 0) {
+    resultsEl.innerHTML = `<h2>Search: "${query}"</h2><p style="color:var(--text-dim)">No results found.</p>`;
+  } else {
+    resultsEl.innerHTML = `<h2 style="color:var(--gold-lt);border-bottom:2px solid var(--gold);padding-bottom:6px;margin-bottom:14px">Search: "${query}" — ${results.length} result(s)</h2>` +
+      results.map(r => `
+        <div class="search-result-item" onclick="showSection('${r.id}')">
+          <div class="search-result-title">${r.title}</div>
+          <div class="search-result-preview">${r.preview}</div>
+        </div>`).join('');
+  }
+  resultsEl.classList.add('active');
+});
+
+/* ── CHARACTER SHEET ─────────────────────────── */
+function openCharSheet() {
+  populateCharModal();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeCharSheet() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeCharSheet();
+});
+
+function populateCharModal() {
+  const c = Character.get();
+  document.getElementById('cs-name').value   = c.name   || '';
+  document.getElementById('cs-race').value   = c.race   || '';
+  document.getElementById('cs-origin').value = c.origin || '';
+  document.getElementById('cs-boons').value  = c.boons  || '';
+  document.getElementById('cs-flaws').value  = c.flaws  || '';
+  document.getElementById('cs-notes').value  = c.notes  || '';
+
+  ['might','daring','savvy','flair',
+   'melee','ranged','defense','movement',
+   'sorcery','resonance','clarity'].forEach(k => {
+    const el = document.getElementById('cs-' + k);
+    if (el) el.textContent = c[k] >= 0 ? c[k] : '−' + Math.abs(c[k]);
+  });
+
+  ['life','fate','composure','advantage'].forEach(k => {
+    const el = document.getElementById('cs-' + k + 'Max');
+    if (el) el.textContent = c[k + 'Max'];
+  });
+
+  renderCareers();
+  renderDomains();
+}
+
+function csStat(key, delta) {
+  const c = Character.get();
+  const min = ['sorcery','resonance','clarity'].includes(key) ? -1 : -1;
+  const max = 6;
+  c[key] = Math.max(min, Math.min(max, c[key] + delta));
+  Character.save();
+  const el = document.getElementById('cs-' + key);
+  if (el) el.textContent = c[key] >= 0 ? c[key] : '−' + Math.abs(c[key]);
+}
+
+function csVitalMax(vital, delta) {
+  Character.setVitalMax(vital, Character.get()[vital + 'Max'] + delta);
+  const el = document.getElementById('cs-' + vital + 'Max');
+  if (el) el.textContent = Character.get()[vital + 'Max'];
+}
+
+function csAddCareer()  { Character.addCareer('', 0);  renderCareers(); }
+function csAddDomain()  { Character.addDomain('', 0);  renderDomains(); }
+
+function renderCareers() {
+  const c = Character.get();
+  const el = document.getElementById('cs-careers');
+  el.innerHTML = c.careers.map((cr, i) => `
+    <div class="career-row">
+      <input type="text" value="${cr.name}" placeholder="Career name"
+        onchange="Character.updateCareer(${i},'name',this.value)">
+      <input class="career-rank" type="number" value="${cr.rank}" min="-1" max="6"
+        onchange="Character.updateCareer(${i},'rank',this.value)">
+      <button class="del-btn" onclick="Character.removeCareer(${i});renderCareers()">✕</button>
+    </div>`).join('');
+}
+
+function renderDomains() {
+  const c = Character.get();
+  const el = document.getElementById('cs-domains');
+  el.innerHTML = c.domains.map((d, i) => `
+    <div class="career-row">
+      <input type="text" value="${d.name}" placeholder="Domain name"
+        onchange="Character.updateDomain(${i},'name',this.value)">
+      <input class="career-rank" type="number" value="${d.rank}" min="-1" max="5"
+        onchange="Character.updateDomain(${i},'rank',this.value)">
+      <button class="del-btn" onclick="Character.removeDomain(${i});renderDomains()">✕</button>
+    </div>`).join('');
+}
+
+function saveCharSheet() {
+  Character.set('name',   document.getElementById('cs-name').value);
+  Character.set('race',   document.getElementById('cs-race').value);
+  Character.set('origin', document.getElementById('cs-origin').value);
+  Character.set('boons',  document.getElementById('cs-boons').value);
+  Character.set('flaws',  document.getElementById('cs-flaws').value);
+  Character.set('notes',  document.getElementById('cs-notes').value);
+  refreshStatDropdowns();
+  refreshVitalTracker();
+  closeCharSheet();
+}
+
+/* ── STAT DROPDOWNS ──────────────────────────── */
+function syncStatInput(hiddenId, val) {
+  document.getElementById(hiddenId).value = val;
+}
+
+function refreshStatDropdowns() {
+  const opts = Character.getStatOptions();
+  ['t-stat1-sel','t-stat2-sel'].forEach(id => {
+    const sel = document.getElementById(id);
+    const prev = sel.value;
+    sel.innerHTML = opts.map(o =>
+      `<option value="${o.value}"${o.value == prev ? ' selected' : ''}>${o.label}</option>`
+    ).join('');
+    document.getElementById(id === 't-stat1-sel' ? 't-stat1' : 't-stat2').value = sel.value;
+  });
+}
+
+/* ── VITAL TRACKER ───────────────────────────── */
+function adjVital(vital, delta) {
+  const newVal = Character.adjustVital(vital, delta);
+  const c = Character.get();
+  document.getElementById('vv-' + vital).textContent = newVal;
+  const block = document.getElementById('vb-' + vital);
+  const low = newVal <= Math.floor(c[vital + 'Max'] / 3);
+  block.classList.toggle('vital-low', low);
+}
+
+function refreshVitalTracker() {
+  const c = Character.get();
+  ['life','fate','composure','advantage'].forEach(v => {
+    document.getElementById('vv-' + v).textContent = c[v + 'Current'];
+    document.getElementById('vm-' + v).textContent = c[v + 'Max'];
+    const low = c[v + 'Current'] <= Math.floor(c[v + 'Max'] / 3);
+    document.getElementById('vb-' + v).classList.toggle('vital-low', low);
+  });
+}
+
+/* ── INIT ────────────────────────────────────── */
+Character.load();
+refreshVitalTracker();
+refreshStatDropdowns();
+buildSidebar();
+showSection('core-task');
+</script>
+</body>
+</html>
