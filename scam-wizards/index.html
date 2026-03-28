@@ -108,6 +108,7 @@
             <button onclick="adj('t-penalty',1)">+</button>
           </div>
 
+          <button class="roll-btn roll-btn-init" onclick="doInitiativeRoll()">⚡ Roll Initiative (Savvy+Move)</button>
           <button class="roll-btn" onclick="doTaskRoll()">Roll 2d6</button>
           <div class="dice-result" id="task-result"><span style="color:var(--text-dim);font-size:0.85rem">Set your stats and roll!</span></div>
 
@@ -124,28 +125,29 @@
           </div>
         </div>
 
-        <!-- DAMAGE ROLL -->
+        <!-- FIXED DAMAGE -->
         <div class="dice-pane" id="pane-damage">
-          <label class="d-label">Number of Dice</label>
-          <div class="d-counter">
-            <button onclick="adj('dmg-num',-1)">−</button>
-            <span id="dmg-num">6</span>
-            <button onclick="adj('dmg-num',1)">+</button>
-          </div>
+          <label class="d-label">Weapon</label>
+          <select class="d-select" id="dmg-weapon-sel" onchange="calcDamage()">
+            <option value="">— select weapon —</option>
+          </select>
 
-          <label class="d-label">Flat Modifier</label>
-          <input class="d-input" id="dmg-mod" type="number" value="0">
+          <div class="dice-result" id="damage-result"><span style="color:var(--text-dim);font-size:0.85rem">Select a weapon above</span></div>
 
-          <button class="roll-btn" onclick="doDamageRoll()">Roll Damage</button>
-          <div class="dice-result" id="damage-result"><span style="color:var(--text-dim);font-size:0.85rem">Each d6 showing 4+ = 1 damage</span></div>
+          <label class="d-label" style="margin-top:14px">Armor</label>
+          <select class="d-select" id="dmg-armor-sel" onchange="doArmorRoll()">
+            <option value="">— select armor —</option>
+          </select>
 
-          <div class="diff-ref" style="margin-top:12px">
+          <button class="roll-btn" onclick="doArmorRoll()">Roll Armor</button>
+          <div class="dice-result" id="armor-result"><span style="color:var(--text-dim);font-size:0.85rem">Select armor above</span></div>
+
+          <div class="diff-ref" style="margin-top:8px">
             <table>
               <tr><th>Armor Type</th><th>Dice</th></tr>
-              <tr><td>Light (padded)</td><td>2d</td></tr>
-              <tr><td>Medium (leather)</td><td>4d</td></tr>
-              <tr><td>Heavy (plate)</td><td>6d</td></tr>
-              <tr><td>Shield</td><td>+2d</td></tr>
+              <tr><td>Light ("Gladiator Plate")</td><td>4d</td></tr>
+              <tr><td>Heavy ("Legion Plate")</td><td>7d</td></tr>
+              <tr><td>Massive (Cataphract)</td><td>10d</td></tr>
             </table>
           </div>
         </div>
@@ -339,6 +341,20 @@
         <button class="add-btn" onclick="csAddDomain()">+ Add Domain</button>
       </div>
 
+      <!-- WEAPONS -->
+      <div class="cs-section cs-full">
+        <h3>Weapons <span style="font-size:0.7rem;color:var(--text-dim);font-weight:normal">— Gr = Graze · H = Hit · T = Telling Blow</span></h3>
+        <div id="cs-weapons"></div>
+        <button class="add-btn" onclick="csAddWeapon()">+ Add Weapon</button>
+      </div>
+
+      <!-- ARMOR -->
+      <div class="cs-section cs-full">
+        <h3>Armor <span style="font-size:0.7rem;color:var(--text-dim);font-weight:normal">— dice rolled, each 4+ blocks 1 damage</span></h3>
+        <div id="cs-armor"></div>
+        <button class="add-btn" onclick="csAddArmor()">+ Add Armor</button>
+      </div>
+
       <!-- BOONS / FLAWS / NOTES -->
       <div class="cs-section cs-full">
         <h3>Boons, Flaws & Notes</h3>
@@ -363,13 +379,16 @@
 <script src="rules-data-2.js"></script>
 <script src="rules-data-3.js"></script>
 <script src="rules-data-4.js"></script>
+<script src="rules-data-5.js"></script>
+<script src="rules-data-6.js"></script>
+<script src="rules-data-7.js"></script>
 <script src="dice.js"></script>
 <script>
 /* ── COUNTER HELPER ─────────────────────────── */
 function adj(id, delta) {
   const el = document.getElementById(id);
-  const min = id === 'dmg-num' || id === 'qd-count' ? 1 : 0;
-  const max = id === 'dmg-num' ? 30 : (id === 'qd-count' ? 20 : 4);
+  const min = id === 'qd-count' ? 1 : 0;
+  const max = id === 'qd-count' ? 20 : 4; // bonus/penalty dice cap at 4
   el.textContent = Math.max(min, Math.min(max, parseInt(el.textContent) + delta));
 }
 
@@ -384,6 +403,28 @@ Dice.getDifficulties().forEach(d => {
 });
 
 /* ── DICE ROLLS ──────────────────────────────── */
+function doInitiativeRoll() {
+  const c = Character.get();
+  // Pre-select Savvy and Movement in the dropdowns
+  const sel1 = document.getElementById('t-stat1-sel');
+  const sel2 = document.getElementById('t-stat2-sel');
+  for (const opt of sel1.options) { if (opt.text.toLowerCase().startsWith('savvy')) { sel1.value = opt.value; break; } }
+  for (const opt of sel2.options) { if (opt.text.toLowerCase().startsWith('move')) { sel2.value = opt.value; break; } }
+  document.getElementById('t-stat1').value = sel1.value;
+  document.getElementById('t-stat2').value = sel2.value;
+  // Roll with no target (initiative is just the raw total)
+  const mod     = parseInt(document.getElementById('t-mod').value) || 0;
+  const bonus   = parseInt(document.getElementById('t-bonus').textContent);
+  const penalty = parseInt(document.getElementById('t-penalty').textContent);
+  const r = Dice.taskRoll(sel1.value, sel2.value, mod, bonus, penalty);
+  document.getElementById('task-result').innerHTML =
+    Dice.renderTaskResult(r, 0) +
+    `<div style="font-size:0.78rem;color:var(--gold-lt);margin-top:6px;font-weight:bold">Initiative Tick: ${r.total}</div>`;
+  const outcome = r.isCrit ? 'CRIT' : r.isCalamity ? 'CALAMITY' : `Tick ${r.total}`;
+  Dice.addHistory('Initiative', outcome);
+  renderHistory();
+}
+
 function doTaskRoll() {
   const stat1   = document.getElementById('t-stat1').value;
   const stat2   = document.getElementById('t-stat2').value;
@@ -401,12 +442,29 @@ function doTaskRoll() {
   renderHistory();
 }
 
-function doDamageRoll() {
-  const num = parseInt(document.getElementById('dmg-num').textContent);
-  const mod = document.getElementById('dmg-mod').value;
-  const r   = Dice.damageRoll(num, mod);
-  document.getElementById('damage-result').innerHTML = Dice.renderDamageResult(r);
-  Dice.addHistory(`${num}d Damage`, `${r.total} damage`);
+function calcDamage() {
+  const sel = document.getElementById('dmg-weapon-sel');
+  if (sel.value === '') {
+    document.getElementById('damage-result').innerHTML = '<span style="color:var(--text-dim);font-size:0.85rem">Select a weapon above</span>';
+    return;
+  }
+  const w = Character.get().weapons[parseInt(sel.value)];
+  if (!w) return;
+  const r = Dice.fixedDamage(w.graze, w.hit, w.telling);
+  document.getElementById('damage-result').innerHTML = Dice.renderFixedDamageResult(r);
+}
+
+function doArmorRoll() {
+  const sel = document.getElementById('dmg-armor-sel');
+  if (sel.value === '') {
+    document.getElementById('armor-result').innerHTML = '<span style="color:var(--text-dim);font-size:0.85rem">Select armor above</span>';
+    return;
+  }
+  const a = ARMOR_LIST.find(a => a.name === sel.value);
+  if (!a) return;
+  const r = Dice.armorRoll(a.dice);
+  document.getElementById('armor-result').innerHTML = Dice.renderArmorResult(r);
+  Dice.addHistory(`${a.name} (${a.dice}d)`, `Blocks ${r.blocks}`);
   renderHistory();
 }
 
@@ -601,6 +659,8 @@ function populateCharModal() {
 
   renderCareers();
   renderDomains();
+  renderWeapons();
+  renderArmor();
 }
 
 function csStat(key, delta) {
@@ -621,6 +681,8 @@ function csVitalMax(vital, delta) {
 
 function csAddCareer()  { Character.addCareer('', 0);  renderCareers(); }
 function csAddDomain()  { Character.addDomain('', 0);  renderDomains(); }
+function csAddWeapon()  { Character.addWeapon('', 0, 0, 0); renderWeapons(); }
+function csAddArmor()   { Character.addArmor('', 4);   renderArmor(); }
 
 function renderCareers() {
   const c = Character.get();
@@ -648,6 +710,117 @@ function renderDomains() {
     </div>`).join('');
 }
 
+const WEAPONS_LIST = [
+  // Melee
+  { name:'Saber / Scimitar',       graze:1, hit:3, telling:6  },
+  { name:'Rapier',                  graze:1, hit:3, telling:6  },
+  { name:'Smallsword',              graze:1, hit:2, telling:5  },
+  { name:'Fend / Parrying Dagger',  graze:1, hit:2, telling:4  },
+  { name:'Dagger',                  graze:1, hit:2, telling:5  },
+  { name:'Broadsword',              graze:1, hit:4, telling:7  },
+  { name:'Greatsword',              graze:3, hit:6, telling:10 },
+  { name:'Gladius',                 graze:1, hit:3, telling:6  },
+  { name:'Elfsword',                graze:1, hit:4, telling:7  },
+  { name:'Axe',                     graze:1, hit:3, telling:6  },
+  { name:'Greataxe',                graze:2, hit:7, telling:11 },
+  { name:'Mace',                    graze:1, hit:3, telling:6  },
+  { name:'Maul',                    graze:2, hit:4, telling:6  },
+  { name:'Spear',                   graze:1, hit:3, telling:6  },
+  { name:'Trident',                 graze:1, hit:4, telling:7  },
+  { name:'Polearm',                 graze:3, hit:6, telling:8  },
+  { name:'Lance',                   graze:1, hit:4, telling:7  },
+  { name:'Club',                    graze:1, hit:3, telling:5  },
+  { name:'Staff',                   graze:0, hit:3, telling:5  },
+  { name:'Garrotte',                graze:0, hit:0, telling:0  },
+  { name:'Whip',                    graze:0, hit:1, telling:2  },
+  { name:'Net',                     graze:0, hit:0, telling:2  },
+  { name:'Buckler',                 graze:0, hit:1, telling:2  },
+  { name:'Shield',                  graze:0, hit:1, telling:2  },
+  { name:'Cestus',                  graze:1, hit:2, telling:3  },
+  { name:'Unarmed',                 graze:0, hit:1, telling:2  },
+  { name:'Practice Sword',          graze:0, hit:2, telling:3  },
+  { name:'Cloak',                   graze:0, hit:0, telling:0  },
+  { name:'Improvised Weapon',       graze:0, hit:0, telling:0  },
+  // Ranged
+  { name:'Arcus / Musket',          graze:1, hit:6, telling:10 },
+  { name:'"Darter" (Pistol)',       graze:1, hit:4, telling:9  },
+  { name:'Bow',                     graze:1, hit:3, telling:6  },
+  { name:'Longbow',                 graze:1, hit:4, telling:8  },
+  { name:'Greatbow',                graze:2, hit:6, telling:10 },
+  { name:'Crossbow',                graze:1, hit:3, telling:6  },
+  { name:'Elfbow',                  graze:1, hit:3, telling:9  },
+  { name:'Fusil',                   graze:0, hit:0, telling:0  },
+  { name:'Strator',                 graze:3, hit:8, telling:11 },
+  { name:'Shot-Hive',               graze:0, hit:0, telling:0  },
+];
+
+function renderWeapons() {
+  const c = Character.get();
+  const el = document.getElementById('cs-weapons');
+  const opts = WEAPONS_LIST.map(w =>
+    `<option value="${w.name}">${w.name}</option>`
+  ).join('');
+  el.innerHTML = c.weapons.map((w, i) => `
+    <div class="weapon-row">
+      <select onchange="csPickWeapon(${i}, this.value)">
+        <option value="">— choose weapon —</option>
+        ${opts}
+      </select>
+      <span class="dmg-label">Gr</span><span class="dmg-val">${w.name ? w.graze : '—'}</span>
+      <span class="dmg-label">H</span><span class="dmg-val">${w.name ? w.hit : '—'}</span>
+      <span class="dmg-label">T</span><span class="dmg-val">${w.name ? w.telling : '—'}</span>
+      <button class="del-btn" onclick="Character.removeWeapon(${i});renderWeapons();refreshWeaponSelector()">✕</button>
+    </div>`).join('');
+  // Restore current selections
+  const selects = el.querySelectorAll('select');
+  c.weapons.forEach((w, i) => { if (w.name) selects[i].value = w.name; });
+}
+
+function csPickWeapon(index, weaponName) {
+  const entry = WEAPONS_LIST.find(w => w.name === weaponName);
+  if (!entry) return;
+  Character.updateWeapon(index, 'name',    entry.name);
+  Character.updateWeapon(index, 'graze',   entry.graze);
+  Character.updateWeapon(index, 'hit',     entry.hit);
+  Character.updateWeapon(index, 'telling', entry.telling);
+  renderWeapons();
+  refreshWeaponSelector();
+}
+
+const ARMOR_LIST = [
+  { name: 'Light ("Gladiator Plate")',  dice: 4  },
+  { name: 'Heavy ("Legion Plate")',     dice: 7  },
+  { name: 'Massive (Cataphract Plate)', dice: 12 },
+];
+
+function renderArmor() {
+  const c = Character.get();
+  const el = document.getElementById('cs-armor');
+  const opts = ARMOR_LIST.map(a =>
+    `<option value="${a.name}">${a.name}</option>`
+  ).join('');
+  el.innerHTML = c.armor.map((a, i) => `
+    <div class="weapon-row">
+      <select onchange="csPickArmor(${i}, this.value)">
+        <option value="">— choose armor —</option>
+        ${opts}
+      </select>
+      <span class="dmg-label">${a.name ? a.dice + 'd' : '—'}</span>
+      <button class="del-btn" onclick="Character.removeArmor(${i});renderArmor();refreshArmorSelector()">✕</button>
+    </div>`).join('');
+  const selects = el.querySelectorAll('select');
+  c.armor.forEach((a, i) => { if (a.name) selects[i].value = a.name; });
+}
+
+function csPickArmor(index, armorName) {
+  const entry = ARMOR_LIST.find(a => a.name === armorName);
+  if (!entry) return;
+  Character.updateArmor(index, 'name', entry.name);
+  Character.updateArmor(index, 'dice', entry.dice);
+  renderArmor();
+  refreshArmorSelector();
+}
+
 function saveCharSheet() {
   Character.set('name',   document.getElementById('cs-name').value);
   Character.set('race',   document.getElementById('cs-race').value);
@@ -657,8 +830,43 @@ function saveCharSheet() {
   Character.set('notes',  document.getElementById('cs-notes').value);
   refreshStatDropdowns();
   refreshVitalTracker();
+  refreshWeaponSelector();
+  refreshArmorSelector();
   closeCharSheet();
 }
+
+/* ── WEAPON / ARMOR SELECTORS ───────────────── */
+function refreshWeaponSelector() {
+  const sel = document.getElementById('dmg-weapon-sel');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— select weapon —</option>';
+  Character.get().weapons.forEach((w, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${w.name || 'Weapon ' + (i+1)}  (G:${w.graze} H:${w.hit} T:${w.telling})`;
+    if (String(i) === prev) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  calcDamage();
+}
+
+function refreshArmorSelector() {
+  const sel = document.getElementById('dmg-armor-sel');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">— select armor —</option>';
+  ARMOR_LIST.forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.name;
+    opt.textContent = `${a.name}  (${a.dice}d)`;
+    if (a.name === prev) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function loadWeaponStats() {
+  // Stats are read directly from character data in calcDamage(); nothing to sync here.
+}
+
 
 /* ── STAT DROPDOWNS ──────────────────────────── */
 function syncStatInput(hiddenId, val) {
@@ -697,11 +905,122 @@ function refreshVitalTracker() {
   });
 }
 
+/* ── TECHNIQUE CLICK-TO-ROLL ─────────────────── */
+const TECH_STAT_MAP = {
+  might:'might', daring:'daring', savvy:'savvy', flair:'flair',
+  melee:'melee', ranged:'ranged', defense:'defense',
+  movement:'movement', move:'movement',
+  sorcery:'sorcery', resonance:'resonance', clarity:'clarity'
+};
+
+function parseTechRoll(html) {
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const lower = text.toLowerCase();
+  if (/no roll|special|n\/a/.test(lower)) return null;
+
+  // Part before "vs."
+  const rollPart = text.split(/\s+vs\.\s+/i)[0];
+
+  // Inline modifier like "−1", "+2" (ignore bracket contents like "[−2]")
+  const noBrackets = rollPart.replace(/\[[^\]]*\]/g, '');
+  const modM = noBrackets.match(/(?<![0-9])([+−\-]\s*[1-9]\d*)(?=\s|$)/);
+  const mod  = modM ? parseInt(modM[1].replace('−','-').replace(/\s/g,'')) : 0;
+
+  // Bracket difficulty as modifier (e.g., "[−2]")
+  const brktM = rollPart.match(/\[\s*([+−\-]?\d+)\s*\]/);
+  const brktMod = (brktM && isNaN(parseInt(brktM[1])) === false && Math.abs(parseInt(brktM[1])) <= 6)
+    ? parseInt(brktM[1].replace('−','-')) : 0;
+
+  // Find first two recognised stat names
+  const statRe = /\b(Might|Daring|Savvy|Flair|Melee|Ranged|Defense|Movement|Move|Sorcery|Resonance|Clarity)\b/gi;
+  const found = [];
+  let m;
+  while ((m = statRe.exec(rollPart)) !== null) {
+    const k = TECH_STAT_MAP[m[1].toLowerCase()];
+    if (k && !found.includes(k) && found.length < 2) found.push(k);
+  }
+  if (found.length === 0) return null;
+  return { stat1: found[0], stat2: found[1] || null, mod: mod || brktMod };
+}
+
+function selectStatDropdown(selEl, hiddenEl, statKey) {
+  if (!statKey) { selEl.selectedIndex = 0; hiddenEl.value = 0; return; }
+  for (let i = 0; i < selEl.options.length; i++) {
+    if (selEl.options[i].text.toLowerCase().trimStart().startsWith(statKey)) {
+      selEl.selectedIndex = i;
+      hiddenEl.value = selEl.options[i].value;
+      return;
+    }
+  }
+  // Fallback: use raw char value
+  hiddenEl.value = Character.get()[statKey] ?? 0;
+}
+
+function rollTechnique(techEl) {
+  const rollEl = techEl.querySelector('.technique-roll');
+  if (!rollEl) return;
+  const parsed = parseTechRoll(rollEl.innerHTML);
+  if (!parsed) return;
+
+  const c = Character.get();
+  const s1 = c[parsed.stat1] ?? 0;
+  const s2 = parsed.stat2 ? (c[parsed.stat2] ?? 0) : 0;
+  const techName = techEl.querySelector('.technique-name')?.textContent.trim() || 'Technique';
+
+  // Switch to Task Roll tab
+  document.querySelectorAll('.dice-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dice-pane').forEach(p => p.classList.remove('active'));
+  document.querySelector('.dice-tab[data-tab="task"]').classList.add('active');
+  document.getElementById('pane-task').classList.add('active');
+
+  // Update dropdowns (visual feedback only — roll uses raw values)
+  selectStatDropdown(document.getElementById('t-stat1-sel'), document.getElementById('t-stat1'), parsed.stat1);
+  selectStatDropdown(document.getElementById('t-stat2-sel'), document.getElementById('t-stat2'), parsed.stat2);
+  document.getElementById('t-mod').value = parsed.mod || 0;
+
+  const bonus   = parseInt(document.getElementById('t-bonus').textContent)   || 0;
+  const penalty = parseInt(document.getElementById('t-penalty').textContent) || 0;
+  const target  = parseInt(document.getElementById('t-diff').value) || 0;
+
+  const r = Dice.taskRoll(s1, s2, parsed.mod || 0, bonus, penalty);
+  const label1 = parsed.stat1.charAt(0).toUpperCase() + parsed.stat1.slice(1);
+  const label2 = parsed.stat2 ? (parsed.stat2.charAt(0).toUpperCase() + parsed.stat2.slice(1)) : '—';
+  document.getElementById('task-result').innerHTML =
+    `<div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:4px">${techName} — ${label1}+${label2}</div>` +
+    Dice.renderTaskResult(r, target);
+
+  const diffName = document.getElementById('t-diff').options[document.getElementById('t-diff').selectedIndex]?.text || '';
+  const outcome  = r.isCrit ? 'CRIT' : r.isCalamity ? 'CALAMITY' : r.total >= target ? `HIT (${r.total})` : `MISS (${r.total})`;
+  Dice.addHistory(techName, `${outcome} vs ${diffName}`);
+  renderHistory();
+
+  // Flash the card
+  techEl.classList.add('technique-rolled');
+  setTimeout(() => techEl.classList.remove('technique-rolled'), 500);
+}
+
+function markRollableTechniques() {
+  document.querySelectorAll('.technique').forEach(tech => {
+    const rollEl = tech.querySelector('.technique-roll');
+    if (rollEl && parseTechRoll(rollEl.innerHTML)) {
+      tech.classList.add('technique-rollable');
+    }
+  });
+}
+
+document.getElementById('sections-container').addEventListener('click', function(e) {
+  const tech = e.target.closest('.technique-rollable');
+  if (tech) rollTechnique(tech);
+});
+
 /* ── INIT ────────────────────────────────────── */
 Character.load();
 refreshVitalTracker();
 refreshStatDropdowns();
+refreshWeaponSelector();
+refreshArmorSelector();
 buildSidebar();
+markRollableTechniques();
 showSection('core-task');
 </script>
 </body>

@@ -2,7 +2,39 @@
   "permissions": {
     "allow": [
       "Bash(powershell.exe -ExecutionPolicy Bypass -File \"C:\\\\Users\\\\hegoo\\\\OneDrive\\\\Desktop\\\\Stuff\\\\extract_docx.ps1\")",
-      "Bash(powershell.exe -ExecutionPolicy Bypass -File:*)"
+      "Bash(powershell.exe -ExecutionPolicy Bypass -File:*)",
+      "Bash(python -c \"import openpyxl; wb = openpyxl.load_workbook\\(''c:/Users/hegoo/OneDrive/Desktop/Stuff-1/ScamWizards.xlsx''\\); [print\\(f''Sheet: {name}''\\) or [print\\(row\\) for row in wb[name].iter_rows\\(values_only=True\\)] for name in wb.sheetnames]\")",
+      "Bash(python -c \":*)",
+      "Bash(powershell -Command \":*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_docx.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx.ps1\")",
+      "Bash(Select-String -Pattern \"Standing Room|Vexed|Overwhelmed|Paralyzed|Social Combat|Repartee|Arts|Magic|Advancement|Horsemanship|Races|Origins|Elfcraft|Oops\")",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \"& { & ''c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_docx.ps1'' } | Select-String -Pattern ''Standing Room|Vexed|Overwhelmed|Paralyzed|Social Combat|Repartee|Arts|Horsemanship|Races|Origins|Elfcraft|Oops|Technique Mastery|Gambit|Motivation|Retainer''\")",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \"& { & ''c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_docx.ps1'' } | Select-String -Pattern ''Oops|Race|Origin|Domain|Elfcraft|Art|Arms|Armor|Weapon|Advancement|Motivation|Terror|Fear|Burn|Fire|Quick Mount|Horsemanship''\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx2.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx3.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx4.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx5.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx6.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx7.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_xlsx8.ps1\")",
+      "Bash(findstr /V \"^ | $\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/filter_xlsx.ps1\")",
+      "Bash(Select-String -Pattern \"=== SHEET\")",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \"& ''c:/Users/hegoo/OneDrive/Desktop/Stuff-1/filter_xlsx.ps1'' | Select-String ''=== SHEET''\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_sheet.ps1\" -SheetFile \"xl/worksheets/sheet3.xml\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_sheet.ps1\" -SheetFile \"xl/worksheets/sheet6.xml\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_sheet.ps1\" -SheetFile \"xl/worksheets/sheet9.xml\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_sheet.ps1\" -SheetFile \"xl/worksheets/sheet2.xml\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:\\\\Users\\\\hegoo\\\\OneDrive\\\\Desktop\\\\Stuff-1\\\\read_xlsx8.ps1\")",
+      "Bash(Select-String -Pattern \"=== SHEET: Arms\" -Context 0,80)",
+      "Bash(Out-String)",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -Command \"& ''c:\\\\Users\\\\hegoo\\\\OneDrive\\\\Desktop\\\\Stuff-1\\\\read_xlsx8.ps1'' | Select-String -Pattern ''=== SHEET: Arms'' -Context 0,80\")",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -Command \":*)",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \":*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/extract_all.ps1\")",
+      "Bash(Select-String \"Arms\" -Context 0,60)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"c:/Users/hegoo/OneDrive/Desktop/Stuff-1/read_arms.ps1\")"
     ]
   }
 }

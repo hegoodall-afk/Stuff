@@ -32,13 +32,18 @@ Brawling uses Movement instead of Melee.</p>
 <h3>Ranged Attack — Main Action</h3>
 <p><strong>Savvy + Ranged vs. target Defense</strong>, modified by range band difficulty.<br>
 Targets cannot Yield Advantage vs. ranged, but can spend 1 Fate for a Close Call.</p>
-<h3>Over Damage</h3>
-<p>Amount you beat the target by = <strong>Over</strong>. Add that many dice to the damage roll.<br>
-<em>Example: Need 9, roll 12 → Over 3 → +3d damage.</em></p>
+<h3>Damage Tiers</h3>
+<p>No damage dice are rolled. Instead, <strong>Over</strong> (how much you beat the target) determines the damage tier:</p>
+<ul>
+  <li><strong>Graze</strong> (Over 0–1): minimum damage</li>
+  <li><strong>Hit</strong> (Over 2–4): average damage</li>
+  <li><strong>Telling Blow</strong> (Over 5+): maximum damage</li>
+</ul>
+<p><em>Example: Need 9, roll 12 → Over 3 → Hit (average damage).</em></p>
 <h3>Critical Hits</h3>
 <ul>
   <li>Natural 12 (boxcars) always hits; is a Crit if total reaches 9+.</li>
-  <li>Crits deal <strong>maximum damage</strong>.</li>
+  <li>Crits deal a <strong>Telling Blow</strong> (maximum damage), regardless of Over.</li>
   <li>Yielding Advantage vs. a Crit reduces it to a regular hit (not a miss).</li>
 </ul>
 `};
@@ -61,16 +66,17 @@ RulesData.sections['combat-dmg'] = {
   title: 'Damage & Armor',
   content: `
 <h2>Damage & Armor</h2>
-<h3>Damage Dice</h3>
-<p>Roll Nd6 — each die showing <strong>4 or higher</strong> = 1 point of damage.</p>
-<ul>
-  <li>Flat bonuses (like Might) add directly after counting hits: <em>"6d + Might 2"</em> = count 4s on 6 dice, then +2.</li>
-  <li><em>"5d+2"</em> = roll 5 dice (count 4+), add 2.</li>
-  <li>Negative modifier: <em>"4d−1"</em> = minimum 1 damage before armor.</li>
-  <li><em>"9d Double"</em> = roll 9 dice, count 4+, double the result.</li>
-</ul>
+<h3>Fixed Damage</h3>
+<p>Damage is not rolled — your attack's <strong>damage tier</strong> (see Over / Under) determines the result. Weapon damage is written as <strong>Xd+Y</strong>: a single dX die with +Y flat bonus. Add Might and other flat modifiers to every tier.</p>
+<table>
+  <tr><th>Tier</th><th>Formula (weapon: Xd+Y, Might: M)</th><th>Example: 8d, Might +2</th></tr>
+  <tr><td><strong>Graze</strong></td><td>1 + Y + M</td><td>3</td></tr>
+  <tr><td><strong>Hit</strong></td><td>⌊X ÷ 2⌋ + Y + M</td><td>6</td></tr>
+  <tr><td><strong>Telling Blow</strong></td><td>X + Y + M</td><td>10</td></tr>
+</table>
+<p>Critical Hits (natural 12 that meets the target) always deal a Telling Blow.</p>
 <h3>Armor</h3>
-<p>Same dice mechanic — roll armor dice (e.g., 4d), each 4+ reduces incoming damage by 1. Roll fresh each hit.</p>
+<p>Roll armor dice (e.g., 4d) — each die showing <strong>4 or higher</strong> reduces incoming damage by 1. Roll fresh each hit.</p>
 `};
 
 RulesData.sections['combat-life'] = {
@@ -199,6 +205,12 @@ Small: Dog −1, Cat −2, Sparrow/smaller −4 to hit.</p></div>
 
 <div class="technique"><div class="technique-header"><span class="technique-name">Surprised Target</span></div>
 <p>Sneak attack: <strong>Bonus Die to hit</strong> on first attack. Target cannot Yield Advantage or act for round 1.</p></div>
+
+<div class="technique"><div class="technique-header"><span class="technique-name">Standing Room Only</span></div>
+<p>When there is no room to evade — a very crowded brawl, a packed corridor — <strong>no one can yield Advantage to avoid a hit.</strong> On the plus side, there is usually not enough room to swing a weapon very hard either.</p></div>
+
+<div class="technique"><div class="technique-header"><span class="technique-name">Cover & Going Prone</span></div>
+<p>Taking cover or going prone makes the character a smaller target. Treat as <strong>Ranged Target is Small</strong> for purposes of ranged attacks. Combine with <strong>Prone</strong> penalties (−2 Defense, attack, etc.) when in active melee.</p></div>
 
 <div class="technique"><div class="technique-header"><span class="technique-name">Taunted</span></div>
 <p>Lose 1 Composure — penalty applies to <strong>Defense</strong>, not rolls.</p></div>

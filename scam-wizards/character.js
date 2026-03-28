@@ -26,6 +26,10 @@ const Character = (() => {
     careers: [],
     // Domains: [{ name, rank }]
     domains: [],
+    // Weapons: [{ name, graze, hit, telling }]
+    weapons: [],
+    // Armor: [{ name, dice }]
+    armor: [],
     // Text
     boons: '', flaws: '', notes: ''
   };
@@ -90,6 +94,30 @@ const Character = (() => {
     }
   }
 
+  /* ── WEAPON MANAGEMENT ──────────────────── */
+  function addWeapon(name, graze, hit, telling) {
+    data.weapons.push({ name: name||'New Weapon', graze: parseInt(graze)||0, hit: parseInt(hit)||0, telling: parseInt(telling)||0 });
+    save();
+  }
+  function removeWeapon(i) { data.weapons.splice(i, 1); save(); }
+  function updateWeapon(i, key, value) {
+    if (!data.weapons[i]) return;
+    data.weapons[i][key] = (key === 'name') ? value : (parseInt(value)||0);
+    save();
+  }
+
+  /* ── ARMOR MANAGEMENT ────────────────────── */
+  function addArmor(name, dice) {
+    data.armor.push({ name: name||'New Armor', dice: parseInt(dice)||4 });
+    save();
+  }
+  function removeArmor(i) { data.armor.splice(i, 1); save(); }
+  function updateArmor(i, key, value) {
+    if (!data.armor[i]) return;
+    data.armor[i][key] = (key === 'name') ? value : (parseInt(value)||0);
+    save();
+  }
+
   /* ── DOMAIN MANAGEMENT ───────────────────── */
   function addDomain(name, rank) {
     data.domains.push({ name: name || 'New Domain', rank: parseInt(rank) || 0 });
@@ -149,6 +177,8 @@ const Character = (() => {
     adjustVital, setVitalMax,
     addCareer, removeCareer, updateCareer,
     addDomain, removeDomain, updateDomain,
+    addWeapon, removeWeapon, updateWeapon,
+    addArmor, removeArmor, updateArmor,
     getStatOptions, calcLifeMax
   };
 

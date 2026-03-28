@@ -61,16 +61,22 @@ const Dice = (() => {
     };
   }
 
-  /* ── DAMAGE / ARMOR ROLL (Nd6, count 4+) ──── */
-  function damageRoll(numDice, flatMod) {
-    numDice = Math.max(1, parseInt(numDice) || 1);
-    flatMod = parseInt(flatMod) || 0;
+  /* ── FIXED DAMAGE (direct tier values) ───────
+     No computation — values come straight from
+     the weapon's stat block on the character sheet. */
+  function fixedDamage(graze, hit, telling) {
+    graze   = parseInt(graze)   || 0;
+    hit     = parseInt(hit)     || 0;
+    telling = parseInt(telling) || 0;
+    return { type: 'fixed', graze, hit, telling };
+  }
 
+  /* ── ARMOR ROLL (Nd6, count 4+) ─────────────*/
+  function armorRoll(numDice) {
+    numDice = Math.max(1, parseInt(numDice) || 4);
     const dice   = Array.from({ length: numDice }, () => d(6));
-    const hits   = dice.filter(v => v >= 4).length;
-    const total  = Math.max(0, hits + flatMod);
-
-    return { type: 'damage', dice, hits, flatMod, total };
+    const blocks = dice.filter(v => v >= 4).length;
+    return { type: 'armor', dice, blocks };
   }
 
   /* ── QUICK DICE ──────────────────────────────
@@ -125,14 +131,18 @@ const Dice = (() => {
     const over = total - target;
 
     if (isCrit) {
-      outcomeHtml = `<div class="result-badge result-crit">⚡ CRITICAL HIT (12)</div>`;
+      outcomeHtml = `<div class="result-badge result-crit">⚡ CRITICAL HIT (12)</div>
+                     <div class="result-tier tier-label-telling">Telling Blow</div>`;
     } else if (isCalamity) {
       outcomeHtml = `<div class="result-badge result-calamity">💀 CALAMITY (2)</div>`;
     } else if (target === 0) {
       outcomeHtml = `<div class="result-badge result-hit">No Target Set</div>`;
     } else if (total >= target) {
+      const tierName = over >= 5 ? 'Telling Blow' : over >= 2 ? 'Hit' : 'Graze';
+      const tierCls  = over >= 5 ? 'tier-label-telling' : over >= 2 ? 'tier-label-hit' : 'tier-label-graze';
       outcomeHtml = `<div class="result-badge result-hit">HIT</div>
-                     <div class="result-over">Over: +${over}</div>`;
+                     <div class="result-over">Over: +${over}</div>
+                     <div class="result-tier ${tierCls}">${tierName}</div>`;
     } else {
       outcomeHtml = `<div class="result-badge result-miss">MISS</div>
                      <div class="result-under">Under: ${over}</div>`;
@@ -154,20 +164,39 @@ const Dice = (() => {
     `;
   }
 
-  function renderDamageResult(result) {
-    const { dice, hits, flatMod, total } = result;
+  function renderFixedDamageResult(result) {
+    const { graze, hit, telling } = result;
+    return `
+      <div class="tier-table">
+        <div class="tier-row tier-graze">
+          <span class="tier-name">Graze</span>
+          <span class="tier-val">${graze}</span>
+          <span class="tier-over">Over 0–1</span>
+        </div>
+        <div class="tier-row tier-hit">
+          <span class="tier-name">Hit</span>
+          <span class="tier-val">${hit}</span>
+          <span class="tier-over">Over 2–4</span>
+        </div>
+        <div class="tier-row tier-telling">
+          <span class="tier-name">Telling Blow</span>
+          <span class="tier-val">${telling}</span>
+          <span class="tier-over">Over 5+</span>
+        </div>
+      </div>
+    `;
+  }
 
-    let facesHtml = dice.map(v =>
+  function renderArmorResult(result) {
+    const { dice, blocks } = result;
+    const facesHtml = dice.map(v =>
       `<div class="die ${v >= 4 ? 'die-success' : 'die-fail'}">${v}</div>`
     ).join('');
-
-    const modStr = flatMod > 0 ? ` + ${flatMod}` : flatMod < 0 ? ` − ${Math.abs(flatMod)}` : '';
-
     return `
       <div class="dice-faces">${facesHtml}</div>
-      <div class="result-total">${total}</div>
-      <div class="result-vs">${hits} hits (4+)${modStr} = <strong>${total} damage</strong></div>
-      <div style="font-size:0.75rem;color:#6a8a6a;margin-top:4px;">Green = 4+ (hit) · Red = 1–3 (miss)</div>
+      <div class="result-total">${blocks}</div>
+      <div class="result-vs">${blocks} hits (4+) = <strong>${blocks} damage blocked</strong></div>
+      <div style="font-size:0.75rem;color:#6a8a6a;margin-top:4px;">Green = 4+ (blocks) · Red = 1–3 (miss)</div>
     `;
   }
 
@@ -186,13 +215,15 @@ const Dice = (() => {
 
   return {
     taskRoll,
-    damageRoll,
+    fixedDamage,
+    armorRoll,
     quickRoll,
     addHistory,
     getHistory,
     getDifficulties,
     renderTaskResult,
-    renderDamageResult,
+    renderFixedDamageResult,
+    renderArmorResult,
     renderQuickResult
   };
 

@@ -47,6 +47,11 @@ RulesData.tree = [
   ]},
   { id:'advancement',title:'Advancement' },
   { id:'aoe',        title:'Area of Effect' },
+  { id:'races',      title:'Races' },
+  { id:'origins',    title:'Origins' },
+  { id:'domains',    title:'Domains' },
+  { id:'careers',    title:'Careers' },
+  { id:'arms',       title:'Arms & Armor' },
 ];
 
 /* ── SECTIONS ────────────────────────────────── */
@@ -94,10 +99,18 @@ RulesData.sections['core-over'] = {
 <h2>Over / Under</h2>
 <p>Sometimes it matters <strong>how much</strong> you beat (or missed) the target number by. This is called your <strong>Over</strong> or <strong>Under</strong>.</p>
 <ul>
-  <li><strong>Over</strong> = total − target (when you succeed). On a damaging attack, the Over is added as extra damage dice.</li>
+  <li><strong>Over</strong> = total − target (when you succeed). On a damaging attack, Over determines your <strong>damage tier</strong> — no damage dice are rolled.</li>
   <li><strong>Under</strong> = target − total (when you fail).</li>
 </ul>
-<p><em>Example: Target is 9, you roll 11. Over = 2. Those 2 extra dice get added to your damage roll.</em></p>
+<h3>Damage Tiers</h3>
+<table>
+  <tr><th>Over</th><th>Tier</th><th>Damage</th></tr>
+  <tr><td>0–1</td><td><strong>Graze</strong></td><td>Minimum (1 + flat bonuses)</td></tr>
+  <tr><td>2–4</td><td><strong>Hit</strong></td><td>Average (half the die, round down, + flat bonuses)</td></tr>
+  <tr><td>5+</td><td><strong>Telling Blow</strong></td><td>Maximum (full die + flat bonuses)</td></tr>
+</table>
+<p>Weapon damage is written as <strong>Xd+Y</strong> — a single dX die with +Y flat bonus. Add Might and other flat modifiers to all three tiers. <em>Example: 6d weapon, Might +2 → Graze 3, Hit 5, Telling Blow 8.</em></p>
+<p><em>Example: Target is 9, you roll 12 → Over 3 → Hit (average damage).</em></p>
 `};
 
 RulesData.sections['core-doubles'] = {
@@ -113,7 +126,7 @@ RulesData.sections['core-doubles'] = {
 </table>
 <h3>Critical Hits in Combat</h3>
 <ul>
-  <li>Deal <strong>maximum damage</strong>.</li>
+  <li>Deal a <strong>Telling Blow</strong> (maximum damage), regardless of Over.</li>
   <li>Yielding Advantage reduces a Crit to a regular hit rather than a miss.</li>
   <li>Rolling boxcars (natural 12) is always a hit, and may be a Critical Hit.</li>
 </ul>
